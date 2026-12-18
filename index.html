@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Graph</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 14% 0%, rgba(107, 126, 255, .09), transparent 34rem),
+        #f5f7fb;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 64px 0 56px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 15px;
+      color: #69758b;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6777f7;
+      box-shadow: 0 0 0 4px #e6e9ff;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -.045em;
+    }
+
+    .intro {
+      max-width: 590px;
+      margin: 15px 0 34px;
+      color: #68748a;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid #e6eaf1;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 8px 30px rgba(37, 51, 84, .045);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 66px;
+      padding: 0 22px;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    .title-icon {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 9px;
+      background: #f0f2ff;
+      color: #5968e8;
+    }
+
+    .title-icon svg { width: 16px; height: 16px; }
+
+    .badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #f2f4f8;
+      color: #778198;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .code {
+      min-height: 290px;
+      margin: 0;
+      padding: 25px 24px 28px;
+      overflow-x: auto;
+      background: #fff;
+      color: #344158;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.95;
+      tab-size: 4;
+    }
+
+    .code-line { display: block; white-space: pre; }
+    .kw { color: #7658d6; }
+    .name { color: #176f9f; }
+    .string { color: #13836d; }
+
+    .output-body { padding: 25px 24px 24px; }
+
+    .output-label {
+      margin: 0 0 17px;
+      color: #788398;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sequence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step {
+      display: inline-flex;
+      min-width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e8ebf2;
+      border-radius: 11px;
+      background: #fff;
+      color: #46536b;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(30, 43, 73, .035);
+    }
+
+    .step.nested {
+      border-color: #e3e5ff;
+      background: #f2f3ff;
+      color: #5968df;
+    }
+
+    .separator {
+      color: #a4adbd;
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .result-note {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      margin-top: 24px;
+      padding: 13px 15px;
+      border: 1px solid #eaedff;
+      border-radius: 12px;
+      background: #f8f8ff;
+      color: #616d85;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .result-note strong { color: #4655ce; }
+
+    .graph-card { margin-top: 20px; }
+
+    .graph-content { padding: 20px 24px 18px; }
+
+    .graph-caption {
+      margin: 0 0 9px;
+      color: #788398;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .graph {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .edge {
+      stroke: #cbd2e0;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    .node circle {
+      fill: #fff;
+      stroke: #dce2ed;
+      stroke-width: 2;
+    }
+
+    .node text {
+      fill: #35425a;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .node.main circle { fill: #f5f6ff; stroke: #cdd2ff; }
+    .node.branch circle { fill: #f5f3ff; stroke: #ded6ff; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 0 24px 21px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #738097;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border: 1px solid #cdd2ff;
+      border-radius: 50%;
+      background: #f5f6ff;
+    }
+
+    .legend-dot.branch {
+      border-color: #ded6ff;
+      background: #f5f3ff;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(560px, calc(100% - 32px)); padding-top: 42px; }
+      .layout { grid-template-columns: 1fr; }
+      .code { min-height: auto; }
+    }
+
+    @media (max-width: 420px) {
+      .page { width: calc(100% - 24px); }
+      .card-header { padding: 0 16px; }
+      .code, .output-body, .graph-content { padding-right: 16px; padding-left: 16px; }
+      .legend { padding-right: 16px; padding-left: 16px; }
+      .step { min-width: 32px; height: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>Algorithm visualizer</p>
+    <h1>Graph</h1>
+    <p class="intro">Explore a nested loop traversal and see how it relates to the graph.</p>
+
+    <section class="layout" aria-label="Code and traversal output">
+      <article class="card">
+        <header class="card-header">
+          <h2 class="card-title">
+            <span class="title-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>
+              </svg>
+            </span>
+            Pseudocode
+          </h2>
+          <span class="badge">Nested loops</span>
+        </header>
+        <pre class="code" aria-label="Traversal pseudocode"><code><span class="code-line"><span class="kw">list</span> <span class="name">nodes1</span> = [<span class="string">"A"</span>, <span class="string">"B"</span>, <span class="string">"C"</span>, <span class="string">"D"</span>]</span><span class="code-line"><span class="kw">list</span> <span class="name">nodes2</span> = [<span class="string">"E"</span>, <span class="string">"F"</span>]</span><span class="code-line"><span class="kw">each</span> node <span class="kw">in</span> nodes1:</span><span class="code-line">    <span class="kw">show</span> node</span><span class="code-line">    <span class="kw">if</span> node == <span class="string">"B"</span>:</span><span class="code-line">        <span class="kw">each</span> node <span class="kw">in</span> nodes2:</span><span class="code-line">            <span class="kw">show</span> node</span></code></pre>
+      </article>
+
+      <article class="card">
+        <header class="card-header">
+          <h2 class="card-title">
+            <span class="title-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </span>
+            Output
+          </h2>
+          <span class="badge">6 nodes</span>
+        </header>
+        <div class="output-body">
+          <p class="output-label">Nodes are shown in the order they are visited</p>
+          <div class="sequence" aria-label="Output order: A, B, E, F, C, D">
+            <span class="step">A</span><span class="separator" aria-hidden="true">→</span>
+            <span class="step">B</span><span class="separator" aria-hidden="true">→</span>
+            <span class="step nested">E</span><span class="separator" aria-hidden="true">→</span>
+            <span class="step nested">F</span><span class="separator" aria-hidden="true">→</span>
+            <span class="step">C</span><span class="separator" aria-hidden="true">→</span>
+            <span class="step">D</span>
+          </div>
+          <div class="result-note">
+            <span aria-hidden="true">↳</span>
+            <span>When the loop reaches <strong>B</strong>, it visits <strong>E</strong> and <strong>F</strong> before continuing to <strong>C</strong>.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card graph-card" aria-labelledby="graph-title">
+      <header class="card-header">
+        <h2 class="card-title" id="graph-title">
+          <span class="title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/>
+              <path d="m8.2 10.9 7.5-3.8M8.2 13.1l7.5 3.8"/>
+            </svg>
+          </span>
+          Graph
+        </h2>
+        <span class="badge">6 nodes · 5 edges</span>
+      </header>
+      <div class="graph-content">
+        <p class="graph-caption">Edges: A–B, B–C, C–D, B–E, E–F</p>
+        <svg class="graph" viewBox="0 0 720 210" role="img" aria-labelledby="svg-title svg-description">
+          <title id="svg-title">Graph of nodes A through F</title>
+          <desc id="svg-description">A connects to B, which connects to C and E. C connects to D, and E connects to F.</desc>
+          <g class="edges" aria-hidden="true">
+            <line class="edge" x1="75" y1="105" x2="195" y2="105"/>
+            <line class="edge" x1="195" y1="105" x2="315" y2="105"/>
+            <line class="edge" x1="315" y1="105" x2="435" y2="105"/>
+            <line class="edge" x1="195" y1="105" x2="315" y2="175"/>
+            <line class="edge" x1="315" y1="175" x2="435" y2="175"/>
+          </g>
+          <g class="node main"><circle cx="75" cy="105" r="23"/><text x="75" y="105">A</text></g>
+          <g class="node main"><circle cx="195" cy="105" r="23"/><text x="195" y="105">B</text></g>
+          <g class="node main"><circle cx="315" cy="105" r="23"/><text x="315" y="105">C</text></g>
+          <g class="node main"><circle cx="435" cy="105" r="23"/><text x="435" y="105">D</text></g>
+          <g class="node branch"><circle cx="315" cy="175" r="23"/><text x="315" y="175">E</text></g>
+          <g class="node branch"><circle cx="435" cy="175" r="23"/><text x="435" y="175">F</text></g>
+        </svg>
+      </div>
+      <div class="legend" aria-label="Graph legend">
+        <span class="legend-item"><span class="legend-dot" aria-hidden="true"></span>Main list</span>
+        <span class="legend-item"><span class="legend-dot branch" aria-hidden="true"></span>Nested list</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
